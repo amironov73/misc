@@ -1,10 +1,8 @@
-import logging
 from comfy_api.latest import ComfyExtension, IO
 from typing_extensions import override
 
-logger = logging.getLogger("ComfyUI-miron")
-
 MiniMaxBus = IO.Custom("MINIMAX_BUS")
+
 
 class MiniMaxH3Bus(IO.ComfyNode):
     """Узел для сборки параметров MiniMax H3 в одну шину."""

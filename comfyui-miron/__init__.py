@@ -11,9 +11,11 @@ NODE_DISPLAY_NAME_MAPPINGS = {}
 NODE_MODULES = [
     ".hermes",
     ".ImageBus",
+    ".IntegerConstantNode",
     ".MiniMax-H3-Bus",
     ".MiniMaxSetup",
     ".MironBus",
+    ".NoneNode",
     ".prompt_length_calculator2",
     ".prompt_length_calculator3",
     ".prompt_length_calculator4",

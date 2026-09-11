@@ -2,8 +2,6 @@ import logging
 from comfy_api.latest import ComfyExtension, IO
 from typing_extensions import override
 
-logger = logging.getLogger("ComfyUI-miron")
-
 ImageBus = IO.Custom("IMAGE_BUS")
 
 
