@@ -1,4 +1,3 @@
-from typing import Any, Optional
 from comfy_api.latest import ComfyExtension, IO
 from typing_extensions import override
 

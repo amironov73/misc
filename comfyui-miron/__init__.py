@@ -9,6 +9,7 @@ NODE_DISPLAY_NAME_MAPPINGS = {}
 
 # Main nodes for all users
 NODE_MODULES = [
+    ".CircuitBreaker",
     ".hermes",
     ".ImageBus",
     ".IntegerConstantNode",
@@ -19,12 +20,13 @@ NODE_MODULES = [
     ".prompt_length_calculator2",
     ".prompt_length_calculator3",
     ".prompt_length_calculator4",
+    ".TypeEraser",
 ]
 
-def load_nodes(module_name: str):
+def load_nodes(name: str):
     global NODE_CLASS_MAPPINGS, NODE_DISPLAY_NAME_MAPPINGS
 
-    module = importlib.import_module(module_name, package=__name__)
+    module = importlib.import_module(name, package=__name__)
     logger.info(f'[MIRON] Загрузили модуль: {module_name}')
 
     NODE_CLASS_MAPPINGS = {
