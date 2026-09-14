@@ -22,6 +22,7 @@ NODE_MODULES = [
     ".prompt_length_calculator4",
     ".TextPromptCleaner",
     ".TypeEraser",
+    ".YuE2PhoneticTranslit",
 ]
 
 def load_nodes(name: str):
