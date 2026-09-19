@@ -4,7 +4,7 @@ from typing_extensions import override
 
 
 class YuE2PhoneticTranslit(IO.ComfyNode):
-    """Фонетическая транслитерация кириллицы,"""
+    """Фонетическая транслитерация кириллицы для модели YuE2"""
 
     @classmethod
     def define_schema(cls):
@@ -27,6 +27,7 @@ class YuE2PhoneticTranslit(IO.ComfyNode):
             ],
         )
 
+    # noinspection method-overriding
     @classmethod
     def execute(cls,
                 text: str = "",

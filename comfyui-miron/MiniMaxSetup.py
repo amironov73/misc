@@ -1,7 +1,8 @@
 import logging
-from server import PromptServer
 from comfy_api.latest import ComfyExtension, IO
 from typing_extensions import override
+# noinspection package-requirements
+from server import PromptServer
 
 logger = logging.getLogger("ComfyUI-miron")
 
@@ -146,8 +147,9 @@ class MiniMaxArea(IO.ComfyNode):
             hidden=[IO.Hidden.unique_id],
         )
 
+    # noinspection method-overriding
     @classmethod
-    def execute(cls, preset, invert) -> IO.NodeOutput:
+    def execute(cls, preset: str, invert: bool) -> IO.NodeOutput:
 
         # ================================================================
         # 1. Ширина и высота кадра
@@ -185,8 +187,9 @@ class MiniMaxLength(IO.ComfyNode):
             hidden=[IO.Hidden.unique_id],
         )
 
+    # noinspection method-overriding,unresolved-references
     @classmethod
-    def execute(cls, seconds) -> IO.NodeOutput:
+    def execute(cls, seconds: int) -> IO.NodeOutput:
 
         # ================================================================
         # 1. Частота кадров (FPS) — у H3 всегда 24
@@ -236,8 +239,9 @@ class MiniMaxSetup(IO.ComfyNode):
             ],
         )
 
+    # noinspection method-overriding,unresolved-references
     @classmethod
-    def execute(cls, seconds, preset, invert) -> IO.NodeOutput:
+    def execute(cls, seconds: int, preset: str, invert: bool) -> IO.NodeOutput:
 
         # ================================================================
         # 1. Ширина и высота кадра

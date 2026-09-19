@@ -22,6 +22,7 @@ class TextPromptCleaner(IO.ComfyNode):
             ],
         )
 
+    # noinspection method-overriding
     @classmethod
     def execute(cls,
                 text: str) -> IO.NodeOutput:

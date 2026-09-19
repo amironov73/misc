@@ -1,0 +1,20 @@
+[project]
+name = "comfyui-miron"
+version = "0.1.0"
+description = "Some ComfyUI nodes to learn ComfyUI architecture"
+authors = [
+    {name = "Alexey Mironov",email = "amironov73@gmail.com"}
+]
+license = "MIT"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "tokenizers (>=0.23.2,<0.24.0)",
+    "typing-extensions (>=4.16.0,<5.0.0)",
+    "torch (>=2.14.0,<3.0.0)",
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"

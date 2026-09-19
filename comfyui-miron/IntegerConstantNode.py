@@ -24,6 +24,7 @@ class IntegerConstantNode(IO.ComfyNode):
             ],
         )
 
+    # noinspection method-overriding
     @classmethod
     def execute(cls,
                 value: int,

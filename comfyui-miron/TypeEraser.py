@@ -23,6 +23,7 @@ class TypeEraser(IO.ComfyNode):
             ],
         )
 
+    # noinspection method-overriding
     @classmethod
     def execute(cls,
                 value: Optional[Any]) -> IO.NodeOutput:

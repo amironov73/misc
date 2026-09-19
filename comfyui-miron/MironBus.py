@@ -2,7 +2,6 @@ from typing import Any, Optional
 from torch import Tensor
 from comfy_api.latest import ComfyExtension, IO
 from typing_extensions import override
-import comfy.samplers
 
 
 MironBus = IO.Custom("MIRON_BUS")
@@ -59,6 +58,7 @@ class MironBusNode(IO.ComfyNode):
             ],
         )
 
+    # noinspection method-overriding
     @classmethod
     def execute(cls, bus: Optional[BusDict] = None,
                 prompt: Optional[str] = None,

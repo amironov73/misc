@@ -43,9 +43,10 @@ class PromptLengthCalculator4(IO.ComfyNode):
         )
 
     OUTPUT_NODE = True
-    
+
+    # noinspection method-overriding
     @classmethod
-    def execute(cls, text) -> IO.NodeOutput:
+    def execute(cls, text: str) -> IO.NodeOutput:
         # 1. Подсчет символов (включая пробелы, знаки препинания и переносы)
         char_count = len(text)
 

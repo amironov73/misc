@@ -24,6 +24,7 @@ class CircuitBreaker(IO.ComfyNode):
             ],
         )
 
+    # noinspection method-overriding
     @classmethod
     def execute(cls,
                 value: Optional[Any],

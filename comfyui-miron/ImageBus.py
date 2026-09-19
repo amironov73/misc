@@ -1,4 +1,3 @@
-import logging
 from comfy_api.latest import ComfyExtension, IO
 from typing_extensions import override
 
@@ -43,6 +42,7 @@ class ImageBusNode(IO.ComfyNode):
             ],
         )
 
+    # noinspection method-overriding
     @classmethod
     def execute(cls, bus=None, image_0=None,
                 image_1=None, image_2=None,

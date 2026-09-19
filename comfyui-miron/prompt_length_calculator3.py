@@ -33,7 +33,7 @@ class PromptLengthCalculator3:
     FUNCTION = "calculate_length"
     CATEGORY = "utils/text"
 
-    def calculate_length(self, text):
+    def calculate_length(self, text: str):
         # 1. Подсчет символов (включая пробелы, знаки препинания и переносы)
         char_count = len(text)
 

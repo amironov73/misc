@@ -7,6 +7,7 @@ MiniMaxBus = IO.Custom("MINIMAX_BUS")
 class MiniMaxH3Bus(IO.ComfyNode):
     """Узел для сборки параметров MiniMax H3 в одну шину."""
 
+    # noinspection unresolved-references
     @classmethod
     def define_schema(cls):
         return IO.Schema(
@@ -56,6 +57,7 @@ class MiniMaxH3Bus(IO.ComfyNode):
             ],
         )
 
+    # noinspection method-overriding
     @classmethod
     def execute(cls, bus=None, prompt=None, model=None,
                 clip=None, positive=None, negative=None,

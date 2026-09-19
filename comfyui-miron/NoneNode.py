@@ -1,4 +1,3 @@
-from typing import Any, Optional
 from comfy_api.latest import ComfyExtension, IO
 from typing_extensions import override
 
@@ -22,7 +21,7 @@ class NoneNode(IO.ComfyNode):
         )
 
     @classmethod
-    def execute(cls) -> IO.NodeOutput:
+    def execute(cls, **kwargs) -> IO.NodeOutput:
 
         return IO.NodeOutput(None)
 
