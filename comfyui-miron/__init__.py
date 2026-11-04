@@ -20,8 +20,10 @@ NODE_MODULES = [
     ".prompt_length_calculator2",
     ".prompt_length_calculator3",
     ".prompt_length_calculator4",
+    ".PromptFileLoader",
     ".TextPromptCleaner",
     ".TypeEraser",
+    ".ValueFreezer",
     ".YuE2PhoneticTranslit",
 ]
 
