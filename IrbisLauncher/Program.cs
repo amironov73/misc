@@ -17,6 +17,8 @@ namespace IrbisLauncher;
 
 static class Program
 {
+    private const string MutexName = "IrbisLauncher";
+
     private static void ShowMessage
         (
             string message
@@ -44,6 +46,38 @@ static class Program
         // see https://aka.ms/applicationconfiguration.
         ApplicationConfiguration.Initialize();
 
+        using var mutex = new Mutex (false, MutexName);
+        bool acquired;
+        try
+        {
+            acquired = mutex.WaitOne (0);
+        }
+        catch (AbandonedMutexException)
+        {
+            acquired = true;
+        }
+
+        if (!acquired)
+        {
+            ShowMessage ("Лаунчер уже запущен");
+            return;
+        }
+
+        try
+        {
+            Launch (args);
+        }
+        finally
+        {
+            mutex.ReleaseMutex();
+        }
+    }
+
+    private static void Launch
+        (
+            string[] args
+        )
+    {
         if (args.Length != 4)
         {
             ShowMessage
@@ -250,5 +284,4 @@ static class Program
 
         return tcs.Task;
     }
-
 }
