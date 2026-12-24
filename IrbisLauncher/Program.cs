@@ -19,8 +19,13 @@ namespace IrbisLauncher;
 static partial class Program
 {
     private const string MutexName = "IrbisLauncher";
+
+    #region Win32 stuff
+
     private const uint MbOk = 0x00000000;
     private const uint MbIconInformation = 0x00000040;
+    private const int SwRestore = 9;
+    private const int SwShow = 5;
 
     [LibraryImport
         (
@@ -36,6 +41,50 @@ static partial class Program
             string caption,
             uint type
         );
+
+    [LibraryImport ("user32.dll")]
+    [return: MarshalAs (UnmanagedType.Bool)]
+    private static partial bool AllowSetForegroundWindow (int dwProcessId);
+
+    [LibraryImport ("user32.dll")]
+    [return: MarshalAs (UnmanagedType.Bool)]
+    private static partial bool SetForegroundWindow (nint hWnd);
+
+    [LibraryImport ("user32.dll")]
+    [return: MarshalAs (UnmanagedType.Bool)]
+    private static partial bool BringWindowToTop (nint hWnd);
+
+    [LibraryImport ("user32.dll")]
+    [return: MarshalAs (UnmanagedType.Bool)]
+    private static partial bool ShowWindow (nint hWnd, int nCmdShow);
+
+    [LibraryImport ("user32.dll")]
+    [return: MarshalAs (UnmanagedType.Bool)]
+    private static partial bool IsIconic (nint hWnd);
+
+    [LibraryImport ("user32.dll")]
+    private static partial nint GetForegroundWindow();
+
+    [LibraryImport ("user32.dll")]
+    private static partial uint GetWindowThreadProcessId
+        (
+            nint hWnd,
+            out uint lpdwProcessId
+        );
+
+    [LibraryImport ("kernel32.dll")]
+    private static partial uint GetCurrentThreadId();
+
+    [LibraryImport ("user32.dll")]
+    [return: MarshalAs (UnmanagedType.Bool)]
+    private static partial bool AttachThreadInput
+        (
+            uint idAttach,
+            uint idAttachTo,
+            [MarshalAs (UnmanagedType.Bool)] bool fAttach
+        );
+
+    #endregion
 
     /// <summary>
     /// Показываем сообщение при помощи LibraryImport, а не WinForms,
@@ -260,6 +309,8 @@ static partial class Program
                 return;
             }
 
+            BringFocusToTheIrbis (process);
+
             process.Dispose();
 
             // не дожидаемся завершения АРМа,
@@ -317,5 +368,114 @@ static partial class Program
         thread.Start();
 
         return tcs.Task;
+    }
+
+    private static void BringFocusToTheIrbis
+        (
+            Process process
+        )
+    {
+        // Разрешаем запущенному процессу забрать фокус,
+        // пока наш процесс активен
+        _ = AllowSetForegroundWindow (process.Id);
+
+        var window = WaitForMainWindow
+            (
+                process,
+                TimeSpan.FromSeconds (10)
+            );
+        if (window != 0)
+        {
+            ForceForeground (window);
+        }
+    }
+
+    private static nint WaitForMainWindow
+        (
+            Process process,
+            TimeSpan timeout
+        )
+    {
+        try
+        {
+            process.WaitForInputIdle ((int) timeout.TotalMilliseconds);
+        }
+        catch (InvalidOperationException)
+        {
+            // У процесса нет графического интерфейса или он уже завершился
+            return 0;
+        }
+
+        var sw = Stopwatch.StartNew();
+        while (sw.Elapsed < timeout && !process.HasExited)
+        {
+            process.Refresh();
+            if (process.MainWindowHandle != 0)
+            {
+                return process.MainWindowHandle;
+            }
+
+            Thread.Sleep (50);
+        }
+
+        return 0;
+    }
+
+    private static void ForceForeground
+        (
+            nint hWnd
+        )
+    {
+        if (hWnd == 0)
+        {
+            return;
+        }
+
+        // Если окно свёрнуто, SetForegroundWindow не разворачивает его сам
+        _ = ShowWindow (hWnd, IsIconic(hWnd) ? SwRestore : SwShow);
+
+        if (SetForegroundWindow(hWnd))
+        {
+            return;
+        }
+
+        // Запасной вариант: временно связываем очереди ввода
+        var foregroundWindow = GetForegroundWindow();
+        var foregroundThread = foregroundWindow != 0
+            ? GetWindowThreadProcessId (foregroundWindow, out _)
+            : 0;
+        var targetThread = GetWindowThreadProcessId (hWnd, out _);
+        var currentThread = GetCurrentThreadId();
+
+        var attachedToForeground = false;
+        var attachedToTarget = false;
+
+        try
+        {
+            if (foregroundThread != 0 && foregroundThread != currentThread)
+            {
+                attachedToForeground = AttachThreadInput (currentThread, foregroundThread, true);
+            }
+
+            if (targetThread != 0 && targetThread != currentThread && targetThread != foregroundThread)
+            {
+                attachedToTarget = AttachThreadInput (currentThread, targetThread, true);
+            }
+
+            _ = BringWindowToTop (hWnd);
+            SetForegroundWindow (hWnd);
+        }
+        finally
+        {
+            if (attachedToTarget)
+            {
+                AttachThreadInput (currentThread, targetThread, false);
+            }
+
+            if (attachedToForeground)
+            {
+                AttachThreadInput (currentThread, foregroundThread, false);
+            }
+        }
     }
 }
