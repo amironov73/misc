@@ -3,33 +3,56 @@
  * Занимается тем, что подсовывает Каталогизатору
  * копию INI-файла, не позволяя ему портить его.
  *
- * Рассчитана на .NET 11.0 и выше.
+ * Рассчитана на .NET 10.0 и выше.
  */
 
 #region Using directives
 
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using Microsoft.VisualBasic.FileIO;
 
 #endregion
 
 namespace IrbisLauncher;
 
-static class Program
+static partial class Program
 {
     private const string MutexName = "IrbisLauncher";
+    private const uint MbOk = 0x00000000;
+    private const uint MbIconInformation = 0x00000040;
 
+    [LibraryImport
+        (
+            "user32.dll",
+            EntryPoint = "MessageBoxW",
+            StringMarshalling = StringMarshalling.Utf16,
+            SetLastError = true
+        )]
+    private static partial int MessageBoxW
+        (
+            IntPtr hWnd,
+            string text,
+            string caption,
+            uint type
+        );
+
+    /// <summary>
+    /// Показываем сообщение при помощи LibraryImport, а не WinForms,
+    /// чтобы не тащить с собой лишних 16 мегабайт рантайма
+    /// </summary>
+    /// <param name="message"></param>
     private static void ShowMessage
         (
             string message
         )
     {
-        MessageBox.Show
+        _ = MessageBoxW
             (
+                IntPtr.Zero,
                 message,
                 "ИРБИС",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information
+                MbOk | MbIconInformation
             );
     }
 
@@ -42,10 +65,6 @@ static class Program
             string[] args
         )
     {
-        // To customize application configuration such as set high DPI settings or default font,
-        // see https://aka.ms/applicationconfiguration.
-        ApplicationConfiguration.Initialize();
-
         using var mutex = new Mutex (false, MutexName);
         bool acquired;
         try
@@ -78,15 +97,15 @@ static class Program
             string[] args
         )
     {
-        if (args.Length != 4)
+        if (args.Length is < 2 or > 4)
         {
             ShowMessage
                 (
                     "Параметры запуска:\r\n\r\n"
                     + "1. Приложение\r\n"
                     + "2. INI-файл\r\n"
-                    + "3. C:\\irbiswrk\\Edge\r\n"
-                    + "4. Источник для Edge"
+                    + "3. Локальная папка Edge\r\n"
+                    + "4. Удаленная папка Edge"
                 );
             return;
         }
@@ -95,8 +114,9 @@ static class Program
         {
             var exeFile = args[0];
             var originalIniFile = args[1];
-            var localEdge = args[2];
-            var remoteEdge = args[3];
+            var localEdge = args.Length > 2
+                ? args[2]
+                : @"C:\irbiswrk\Edge";
 
             if (string.IsNullOrWhiteSpace (exeFile))
             {
@@ -116,12 +136,6 @@ static class Program
                 return;
             }
 
-            if (string.IsNullOrWhiteSpace (remoteEdge))
-            {
-                ShowMessage ("Некорректно задано расположение удаленного Edge");
-                return;
-            }
-
             if (!File.Exists (exeFile))
             {
                 ShowMessage ("Нет EXE-файла: " + exeFile);
@@ -133,6 +147,15 @@ static class Program
             if (string.IsNullOrEmpty (exeFolder))
             {
                 ShowMessage ("Проблема с получением пути к EXE-файлу");
+                return;
+            }
+
+            var remoteEdge = args.Length > 3
+                ? args[3]
+                : Path.Combine (exeFolder, "Edge");
+            if (string.IsNullOrWhiteSpace (remoteEdge))
+            {
+                ShowMessage ("Некорректно задано расположение удаленного Edge");
                 return;
             }
 
@@ -179,6 +202,13 @@ static class Program
                 return;
             }
 
+            // устанавливаем временному INI-файлу дату "мгновение назад",
+            // чтобы эти файлы было легко сортировать и удалять старые
+            var now = DateTime.UtcNow;
+            File.SetCreationTimeUtc (temporaryIniFile, now);
+            File.SetLastWriteTimeUtc (temporaryIniFile, now);
+            File.SetLastAccessTimeUtc (temporaryIniFile, now);
+
             Directory.CreateDirectory (localEdge);
             if (!Directory.Exists (localEdge))
             {
@@ -198,7 +228,11 @@ static class Program
 
                 try
                 {
-                    CopyWithShellUiAsync (remoteEdge, localEdge)
+                    _ = CopyWithShellUiAsync
+                            (
+                                sourcePath: remoteEdge,
+                                destinationPath: localEdge
+                            )
                         .GetAwaiter()
                         .GetResult();
                 }

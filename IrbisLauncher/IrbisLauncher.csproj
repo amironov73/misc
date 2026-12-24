@@ -4,10 +4,10 @@
         <OutputType>WinExe</OutputType>
         <TargetFramework>net11.0-windows</TargetFramework>
         <Nullable>enable</Nullable>
-        <UseWindowsForms>true</UseWindowsForms>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <ImplicitUsings>enable</ImplicitUsings>
         <PublishAot>true</PublishAot>
-        <_SuppressWinFormsTrimError>true</_SuppressWinFormsTrimError>
+        <!-- _SuppressWinFormsTrimError>true</_SuppressWinFormsTrimError -->
         <ApplicationIcon>irbis.ico</ApplicationIcon>
         <InvariantGlobalization>true</InvariantGlobalization>
     </PropertyGroup>
@@ -23,7 +23,7 @@
         <UseSystemResourceKeys>true</UseSystemResourceKeys>
     </PropertyGroup>
 
-    <!-- безопасные оптимизации размера EXE-файла -->
+    <!-- опасные оптимизации размера EXE-файла -->
     <PropertyGroup>
         <IlcDisableReflection>true</IlcDisableReflection>
     </PropertyGroup>
